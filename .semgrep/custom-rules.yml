@@ -1,0 +1,40 @@
+# Custom rules for the planted issues that Semgrep's free community rules (`--config auto`)
+# don't flag in this repo. Run: semgrep scan --config auto --config .semgrep/
+rules:
+  - id: hardcoded-credential-assignment
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Hardcoded credential in '$NAME'. Secrets in source end up in git history. Load it
+      from the environment or a secret manager, and rotate the leaked value.
+    metadata: {category: security, subcategory: [secrets], cwe: "CWE-798: Use of Hard-coded Credentials"}
+    patterns:
+      - pattern: $NAME = "$VALUE"
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(api_?key|secret|token|passw(or)?d).*
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: .{8,}
+
+  - id: innerhtml-assignment
+    languages: [generic]
+    severity: ERROR
+    paths: {include: ["*.html", "*.js"]}
+    message: >-
+      Assigning to innerHTML parses its value as HTML. If any part is user-controlled
+      (e.g. review text) this is an XSS sink. Use textContent / createElement instead.
+    metadata: {category: security, subcategory: [vuln], cwe: "CWE-79: Cross-site Scripting"}
+    pattern-regex: \.innerHTML\s*=
+
+  - id: vulnerable-requests-version
+    languages: [generic]
+    severity: ERROR
+    paths: {include: ["requirements*.txt"]}
+    message: >-
+      requests < 2.33.0 has known vulnerabilities (CVE-2023-32681 Proxy-Authorization
+      leak, CVE-2024-35195 verify=False persisting on a Session, CVE-2024-47081 .netrc
+      credential leak, CVE-2026-25645 predictable temp file in extract_zipped_paths).
+      Upgrade to requests>=2.33.0.
+    metadata: {category: security, subcategory: [supply-chain], cwe: "CWE-1395: Dependency on Vulnerable Third-Party Component"}
+    pattern-regex: (?m)^requests\s*(?:==|<=|~=)\s*2\.(?:[0-9]|[12][0-9]|3[0-2])(?:\.\d+)*\s*$

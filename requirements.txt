@@ -1,0 +1,8 @@
+# requests was pinned to 2.25.1, which has known CVEs (CVE-2023-32681, CVE-2024-35195,
+# CVE-2024-47081, CVE-2026-25645) and pulled in vulnerable urllib3 1.26 / idna 2.10.
+# Upgraded to the first release with all of them fixed as the SCA remediation.
+fastapi
+uvicorn
+httpx
+pytest
+requests>=2.33.0

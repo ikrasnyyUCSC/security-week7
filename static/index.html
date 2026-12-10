@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Bookstore Reviews</title>
+</head>
+<body>
+  <h1>Reviews</h1>
+  <div id="reviews"></div>
+  <script>
+    // Review text is untrusted: build DOM nodes and assign textContent, so any HTML in
+    // a review is shown as text and never parsed or executed (no innerHTML sink).
+    async function load(bookId) {
+      const res = await fetch('/reviews/' + encodeURIComponent(bookId));
+      const reviews = await res.json();
+      const box = document.getElementById('reviews');
+      box.replaceChildren(...reviews.map(t => {
+        const p = document.createElement('p');
+        p.textContent = t;
+        return p;
+      }));
+    }
+    load(1);
+  </script>
+</body>
+</html>
